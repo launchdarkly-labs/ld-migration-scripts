@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.2] - 2026-12-11
+
+### Fixed
+
+- `migrate`: reading a flag back from the destination no longer fails since the flags API change of 2026-12-10 (gonfalon#84282). `migrate` read each created or existing flag with `?env=*`, which the API used to treat as "all environments" and now answers with 404 "Unknown environment key *"; the read now sends no `env` param, which returns every environment. A failed read was also silent: `migrate` went on with the source's variation IDs, re-patched every environment and skipped flag-level updates of existing flags. Now the flag is reported as failed with the HTTP status, and its environments are left for a re-run. Found on the Motion migration
+
 ## [3.5.1] - 2026-10-22
 
 ### Fixed
