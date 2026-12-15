@@ -6,7 +6,7 @@
  * (instead of at module top level in each script) makes them importable from
  * tests without running a migration, and keeps the yargs import in one place.
  */
-import yargs from "https://deno.land/x/yargs@v17.7.2-deno/deno.ts";
+import yargs from "yargs";
 
 export const workflowArgs = (argv: string[]) =>
   yargs(argv)

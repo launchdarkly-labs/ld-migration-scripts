@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.6.2] - 2026-12-15
+
+### Security
+
+- Replaced the `deno.land/x/yargs@v17.7.2-deno` port with `npm:yargs@17.7.3`. The port pinned `y18n@5.0.0`, which has a prototype pollution vulnerability (CVE-2020-7774, GHSA-c4w7-xm78-47vh); `npm:yargs` resolves `y18n@5.0.8`. The scripts did not call the vulnerable y18n APIs, so exposure was low
+
+### Changed
+
+- The argument definitions of every script now live in `src/utils/cli_args.ts` (no change to flags or defaults), with characterization tests in `src/utils/cli_args_test.ts` that pin down defaults, aliases, negation, coercion, choices, positionals and the `--help` text of each command
+- `npm:yargs` reads a few environment variables (locale, terminal width, shell). The tasks in `deno.json`, the `workflow` subprocesses and the CI test step now pass `--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL`. If you run a script with your own `deno run` command, add that flag (the `source-from-split` task already had `--allow-env`)
+
 ## [3.6.1] - 2026-10-28
 
 ### Fixed

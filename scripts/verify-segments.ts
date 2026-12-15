@@ -3,7 +3,7 @@
  * Compare segments and views between a source and destination project after a migration.
  *
  * Usage:
- *   deno run --allow-net --allow-read scripts/verify-segments.ts <sourceProj> <destProj> [keyPrefix]
+ *   deno run --allow-net --allow-read "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL" scripts/verify-segments.ts <sourceProj> <destProj> [keyPrefix]
  *     [--source-domain app.launchdarkly.com] [--dest-domain app.eu.launchdarkly.com]
  *     [--env-map prod:production,dev:development]
  *
