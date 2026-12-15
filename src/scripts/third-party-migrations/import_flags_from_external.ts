@@ -1,4 +1,4 @@
-import yargs from "https://deno.land/x/yargs@v17.7.2-deno/deno.ts";
+import { importFlagsArgs } from "../../utils/cli_args.ts";
 import * as Colors from "https://deno.land/std@0.149.0/fmt/colors.ts";
 import { getDestinationApiKey } from "../../utils/api_keys.ts";
 import {
@@ -20,23 +20,7 @@ interface Arguments {
   domain?: string;
 }
 
-const inputArgs: Arguments = yargs(Deno.args)
-  .alias("f", "file")
-  .alias("p", "project")
-  .alias("d", "dry-run")
-  .alias("u", "upsert")
-  .alias("o", "output")
-  .alias("domain", "domain")
-  .boolean("d")
-  .boolean("u")
-  .default("u", false)
-  .demandOption(["f", "p"])
-  .describe("domain", "LaunchDarkly domain (default: app.launchdarkly.com)")
-  .describe(
-    "upsert",
-    "Update existing flags instead of failing on conflict (409)",
-  )
-  .parse() as Arguments;
+const inputArgs: Arguments = importFlagsArgs(Deno.args).parse() as Arguments;
 
 async function main() {
   try {

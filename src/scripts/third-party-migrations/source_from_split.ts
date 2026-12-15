@@ -19,7 +19,7 @@
  * the LaunchDarkly API.
  */
 
-import yargs from "https://deno.land/x/yargs@v17.7.2-deno/deno.ts";
+import { sourceFromSplitArgs } from "../../utils/cli_args.ts";
 import { ensureDirSync } from "https://deno.land/std@0.149.0/fs/mod.ts";
 import * as Colors from "https://deno.land/std@0.149.0/fmt/colors.ts";
 import { writeSourceData } from "../../utils/utils.ts";
@@ -53,34 +53,7 @@ interface Arguments {
   ldTag?: string;
 }
 
-const inputArgs: Arguments = yargs(Deno.args)
-  .alias("w", "workspace")
-  .alias("p", "projKey")
-  .alias("t", "tag")
-  .alias("e", "environments")
-  .alias("env-map", "envMap")
-  .alias("split-base-url", "splitBaseUrl")
-  .alias("ld-tag", "ldTag")
-  .demandOption(["w", "p"])
-  .describe("w", "Split workspace (project) ID or name")
-  .describe(
-    "p",
-    "Source project key to write under data/launchdarkly-migrations/source/project/",
-  )
-  .describe("t", "Only extract Split flags/segments with this tag")
-  .describe(
-    "e",
-    "Comma-separated Split environment names to extract (default: all)",
-  )
-  .describe(
-    "env-map",
-    "Split env → LD env key mapping, e.g. 'Prod-Default:production,Staging:test'",
-  )
-  .describe("split-base-url", "Split API host (default: https://api.split.io)")
-  .describe(
-    "ld-tag",
-    "Tag applied to everything imported (default: imported-from-split)",
-  )
+const inputArgs: Arguments = sourceFromSplitArgs(Deno.args)
   .parse() as Arguments;
 
 const importTag = inputArgs.ldTag ?? "imported-from-split";

@@ -1,4 +1,4 @@
-import yargs from "https://deno.land/x/yargs@v17.7.2-deno/deno.ts";
+import { estimateArgs } from "../../utils/cli_args.ts";
 import {
   estimateMigrationTime,
   formatTimeEstimate,
@@ -10,11 +10,7 @@ interface Arguments {
   rateLimit?: number;
 }
 
-const inputArgs: Arguments = (yargs(Deno.args)
-  .alias("p", "projKeySource")
-  .alias("r", "rateLimit")
-  .number("r")
-  .demandOption(["p"])
+const inputArgs: Arguments = (estimateArgs(Deno.args)
   .parse() as unknown) as Arguments;
 
 async function main() {

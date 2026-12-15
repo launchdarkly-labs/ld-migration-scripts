@@ -1,5 +1,5 @@
 // deno-lint-ignore-file no-explicit-any
-import yargs from "https://deno.land/x/yargs@v17.7.2-deno/deno.ts";
+import { migrateArgs } from "../../utils/cli_args.ts";
 import {
   applyConflictPrefix,
   buildPatch,
@@ -366,130 +366,7 @@ async function createEnvironmentOnDestination(
   return false;
 }
 
-const cliArgs: Arguments = (yargs(Deno.args)
-  .alias("p", "projKeySource")
-  .alias("d", "projKeyDest")
-  .alias("m", "assignMaintainerIds")
-  .alias("s", "migrateSegments")
-  .alias("c", "conflictPrefix")
-  .string("tags")
-  .alias("on-conflict", "onConflict")
-  .choices("on-conflict", ["prompt", "skip", "overwrite", "prefix", "abort"])
-  .alias("v", "targetView")
-  .alias("e", "environments")
-  .alias("env-map", "envMap")
-  .alias("domain", "domain")
-  .alias("f", "config")
-  .alias("dry-run", "dryRun")
-  .alias("i", "incremental")
-  .alias("since", "since")
-  .alias("include-flags", "includeFlags")
-  .alias("exclude-flags", "excludeFlags")
-  .alias("concurrency", "concurrency")
-  .alias("migrate-big-segments", "migrateBigSegments")
-  .boolean("migrate-big-segments")
-  .default("migrate-big-segments", undefined)
-  .describe(
-    "migrate-big-segments",
-    "Import big segment members from CSVs exported during extraction (extract with --extract-big-segments)",
-  )
-  .number("concurrency")
-  .default("concurrency", 10)
-  .alias("create-project", "createProject")
-  .alias("create-environments", "createEnvironments")
-  .alias("adopt-unresolved", "adoptUnresolved")
-  .boolean("adopt-unresolved")
-  .default("adopt-unresolved", undefined)
-  .describe(
-    "adopt-unresolved",
-    "Record the destination resources an incomplete sync manifest lists as untracked as this migration's copies (after verifying by hand that the aborted run created them)",
-  )
-  .alias("propagate-archived", "propagateArchived")
-  .boolean("propagate-archived")
-  .default("propagate-archived", undefined)
-  .describe(
-    "propagate-archived",
-    "Archive the destination copy of a recorded flag that was archived in the source since it was migrated (default: true; --propagate-archived=false to skip)",
-  )
-  .alias("migrate-views", "migrateViews")
-  .boolean("migrate-views")
-  .default("migrate-views", undefined)
-  .describe(
-    "migrate-views",
-    "Recreate the source project's views and link flags and segments to them (default: true; --migrate-views=false to skip)",
-  )
-  .alias("dest-project-name", "destProjectName")
-  .string("dest-project-name")
-  .boolean("m")
-  .boolean("s")
-  .boolean("dry-run")
-  .boolean("incremental")
-  .boolean("create-project")
-  .boolean("create-environments")
-  .default("m", false)
-  .default("s", true)
-  .describe(
-    "c",
-    "Prefix to use when resolving key conflicts (e.g., 'imported-')",
-  )
-  .describe(
-    "tags",
-    "Comma-separated tags to add to migrated flags and segments",
-  )
-  .describe(
-    "on-conflict",
-    "What to do when a flag/segment key already exists and is not a copy recorded in the sync manifest (recorded copies are always updated): prompt (interactive), skip, overwrite (default), prefix (requires -c), abort",
-  )
-  .describe("v", "View key to link all migrated flags to")
-  .describe(
-    "e",
-    "Comma-separated list of environment keys to migrate (e.g., 'production,staging')",
-  )
-  .describe(
-    "env-map",
-    "Environment mapping in format 'source1:dest1,source2:dest2' (e.g., 'prod:production,dev:development')",
-  )
-  .describe(
-    "domain",
-    "Destination LaunchDarkly domain (default: app.launchdarkly.com)",
-  )
-  .describe(
-    "f",
-    "Path to YAML config file. CLI arguments override config file values.",
-  )
-  .describe("dry-run", "Preview migration without making any changes")
-  .describe(
-    "incremental",
-    "Skip flags unchanged since last sync (version-based)",
-  )
-  .describe(
-    "since",
-    "Only sync flags modified after this date (ISO 8601, e.g. 2026-01-15)",
-  )
-  .describe(
-    "include-flags",
-    "Comma-separated list of flag keys to migrate (only these flags)",
-  )
-  .describe(
-    "exclude-flags",
-    "Comma-separated list of flag keys to exclude from migration",
-  )
-  .describe(
-    "concurrency",
-    "Max number of flags to migrate in parallel (default: 10)",
-  )
-  .describe(
-    "create-project",
-    "Create the destination project if it doesn't exist, with the migrated environments",
-  )
-  .describe(
-    "dest-project-name",
-    "Name for a project created by --create-project (default: destination key if it differs from the source key, else the source project name)",
-  )
-  .describe(
-    "create-environments",
-    "Create environments missing from the destination project using source environment settings",
-  )
+const cliArgs: Arguments = (migrateArgs(Deno.args)
   .parse() as unknown) as Arguments;
 
 // Load and merge config file if provided

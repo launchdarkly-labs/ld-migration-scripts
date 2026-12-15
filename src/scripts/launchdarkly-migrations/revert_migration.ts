@@ -10,7 +10,7 @@
  * 5. Optionally deleting views created during migration
  */
 
-import yargs from "https://deno.land/x/yargs@v17.7.2-deno/deno.ts";
+import { revertArgs } from "../../utils/cli_args.ts";
 import * as Colors from "https://deno.land/std@0.149.0/fmt/colors.ts";
 import { parse as parseYaml } from "https://deno.land/std@0.224.0/yaml/parse.ts";
 import { ldAPIRequest, rateLimitRequest } from "../../utils/utils.ts";
@@ -234,42 +234,7 @@ const extractRevertConfigFromWorkflow = async (
 // ==================== Argument Parsing ====================
 
 const parseArguments = async (): Promise<RevertConfig[]> => {
-  const args: Arguments = yargs(Deno.args)
-    .alias("p", "project")
-    .alias("s", "source-project")
-    .alias("d", "domain")
-    .alias("f", "config")
-    .alias("dry-run", "dry-run")
-    .alias("delete-views", "delete-views")
-    .alias("v", "views")
-    .alias("use-source-data", "use-source-data")
-    .boolean("dry-run")
-    .boolean("delete-views")
-    .boolean("use-source-data")
-    .describe("p", "Destination project key")
-    .describe("s", "Source project key (used to identify migrated flags)")
-    .describe(
-      "f",
-      "Path to migration workflow YAML config (auto-detects settings)",
-    )
-    .describe("d", "LaunchDarkly domain (default: app.launchdarkly.com)")
-    .describe(
-      "dry-run",
-      "Preview actions without making changes (overrides revert.dryRun; --no-dry-run forces a real run)",
-    )
-    .describe(
-      "delete-views",
-      "Delete views after unlinking flags (overrides revert.deleteViews)",
-    )
-    .describe(
-      "v",
-      "Comma-separated list of view keys to process (overrides revert.viewKeys and migration.targetView)",
-    )
-    .describe(
-      "use-source-data",
-      "Identify migrated flags from the sync manifest or extracted source data (default: true; --no-use-source-data scans the destination for description markers instead)",
-    )
-    .parse() as Arguments;
+  const args: Arguments = revertArgs(Deno.args).parse() as Arguments;
 
   // If config file provided, extract settings from it
   if (args.config) {
