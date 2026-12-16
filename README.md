@@ -1358,10 +1358,6 @@ don't need to specify them manually.
   or already exist in the destination.
 - `--exclude-flags`: (Optional) Comma-separated list of flag keys to exclude from
   migration. These flags will be skipped.
-
-All `migrate` option values are read as text, never as numbers, so numeric-looking
-flag keys, project keys and environment keys such as `0.0`, `0.50` or `007` are
-used exactly as typed.
 - `--concurrency`: (Optional) Max number of flags to migrate in parallel. Defaults
   to 10. Speeds up large migrations while rate limiting still applies.
 - `--migrate-big-segments`: (Optional) Import big segment members from the CSVs exported
@@ -1372,6 +1368,10 @@ used exactly as typed.
   lists as untracked as this migration's copies (config: `migration.adoptUnresolved`). Only after
   checking by hand that the aborted run created them; see the revert section on merged destinations.
 - `--dry-run`: (Optional) Preview without writing to the destination or the sync manifest.
+
+All `migrate` option values are read as text, never as numbers, so numeric-looking
+flag keys, project keys and environment keys such as `0.0`, `0.50` or `007` are
+used exactly as typed.
 
 **Exit code.** After the summary, `migrate` reconciles the flag keys (and segment keys per mapped environment) in the source data against the destination and exits with code `1` when any flag or segment failed to create or update, is missing from the destination, or when the reconciliation itself could not be completed (flags skipped by `--since` are out of scope). The workflow runner stops at that step. Exit code `0` means every resource in scope is present in the destination; use `scripts/verify-segments.ts` or an external field-level comparison for content parity.
 

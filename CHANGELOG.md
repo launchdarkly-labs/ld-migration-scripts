@@ -7,10 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-
-- `migrate`: values that look like numbers are no longer converted to numbers. `--include-flags 0.0` used to become `0` and the filter was skipped, so every flag was migrated; `--include-flags 0.50` became `0.5` and crashed. `--exclude-flags`, `-p`, `-d` and `-e` had the same problem. `--concurrency` is still a number
-
 ## [3.6.2] - 2026-12-15
 
 ### Security
@@ -21,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The argument definitions of every script now live in `src/utils/cli_args.ts` (no change to flags or defaults), with characterization tests in `src/utils/cli_args_test.ts` that pin down defaults, aliases, negation, coercion, choices, positionals and the `--help` text of each command
 - `npm:yargs` reads a few environment variables (locale, terminal width, shell). The tasks in `deno.json`, the `workflow` subprocesses and the CI test step now pass `--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME`. If you run a script with your own `deno run` command, add that flag (the `source-from-split` task already had `--allow-env`)
+
+### Fixed
+
+- `migrate`: values that look like numbers are no longer converted to numbers. `--include-flags 0.0` used to become `0` and the filter was skipped, so every flag was migrated; `--include-flags 0.50` became `0.5` and crashed. `--exclude-flags`, `-p`, `-d` and `-e` had the same problem. `--concurrency` is still a number
 
 ## [3.6.1] - 2026-10-28
 
