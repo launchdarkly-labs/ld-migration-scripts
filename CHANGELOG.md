@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `migrate`: values that look like numbers are no longer converted to numbers. `--include-flags 0.0` used to become `0` and the filter was skipped, so every flag was migrated; `--include-flags 0.50` became `0.5` and crashed. `--exclude-flags`, `-p`, `-d` and `-e` had the same problem. `--concurrency` is still a number
+
 ## [3.6.2] - 2026-12-15
 
 ### Security

@@ -180,8 +180,53 @@ Deno.test("migrate: -m / -s short booleans", () => {
 
 Deno.test("migrate: unknown flags are accepted and camelCased", () => {
   const args = parse(migrateArgs, ["--foo-bar", "1"]);
-  assertEquals(args["foo-bar"], 1);
-  assertEquals(args.fooBar, 1);
+  assertEquals(args["foo-bar"], "1");
+  assertEquals(args.fooBar, "1");
+});
+
+Deno.test("migrate: --include-flags / --exclude-flags preserve numeric-looking values", () => {
+  for (const value of ["0.0", "0.50"]) {
+    for (
+      const [kebab, camel] of [
+        ["include-flags", "includeFlags"],
+        ["exclude-flags", "excludeFlags"],
+      ]
+    ) {
+      for (const spelling of [kebab, camel]) {
+        const args = parse(migrateArgs, [`--${spelling}`, value]);
+        assertEquals(args[kebab], value);
+        assertEquals(args[camel], value);
+      }
+    }
+  }
+});
+
+Deno.test("migrate: bare --include-flags / --exclude-flags are empty strings", () => {
+  assertEquals(parse(migrateArgs, ["--include-flags"]).includeFlags, "");
+  assertEquals(parse(migrateArgs, ["--exclude-flags"]).excludeFlags, "");
+});
+
+Deno.test("migrate: project keys, environments and other values stay strings", () => {
+  const args = parse(migrateArgs, [
+    "-p",
+    "0.0",
+    "-d",
+    "0.50",
+    "-e",
+    "007",
+    "-c",
+    "1",
+    "-v",
+    "123",
+    "--since",
+    "2026",
+  ]);
+  assertEquals(args.projKeySource, "0.0");
+  assertEquals(args.projKeyDest, "0.50");
+  assertEquals(args.environments, "007");
+  assertEquals(args.conflictPrefix, "1");
+  assertEquals(args.targetView, "123");
+  assertEquals(args.since, "2026");
 });
 
 Deno.test("migrate: invalid --on-conflict choice is rejected", () => {

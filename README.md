@@ -1358,6 +1358,10 @@ don't need to specify them manually.
   or already exist in the destination.
 - `--exclude-flags`: (Optional) Comma-separated list of flag keys to exclude from
   migration. These flags will be skipped.
+
+All `migrate` option values are read as text, never as numbers, so numeric-looking
+flag keys, project keys and environment keys such as `0.0`, `0.50` or `007` are
+used exactly as typed.
 - `--concurrency`: (Optional) Max number of flags to migrate in parallel. Defaults
   to 10. Speeds up large migrations while rate limiting still applies.
 - `--migrate-big-segments`: (Optional) Import big segment members from the CSVs exported

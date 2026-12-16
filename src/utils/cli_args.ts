@@ -149,6 +149,8 @@ export const revertArgs = (argv: string[]) =>
 
 export const migrateArgs = (argv: string[]) =>
   yargs(argv)
+    // Keys and filter lists are identifiers: "0.0" must stay "0.0", not become 0
+    .parserConfiguration({ "parse-numbers": false })
     .alias("p", "projKeySource")
     .alias("d", "projKeyDest")
     .alias("m", "assignMaintainerIds")
@@ -167,6 +169,7 @@ export const migrateArgs = (argv: string[]) =>
     .alias("since", "since")
     .alias("include-flags", "includeFlags")
     .alias("exclude-flags", "excludeFlags")
+    .string(["p", "d", "e", "include-flags", "exclude-flags"])
     .alias("concurrency", "concurrency")
     .alias("migrate-big-segments", "migrateBigSegments")
     .boolean("migrate-big-segments")

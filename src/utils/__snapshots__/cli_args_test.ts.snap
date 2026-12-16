@@ -30,7 +30,7 @@ snapshot[`help text: migrate 1`] = `
                                          [choices: "prompt", "skip", "overwrite", "prefix", "abort"]
   -v, --targetView                                  View key to link all migrated flags to
   -e, --environments                                Comma-separated list of environment keys to migr
-                                                    ate (e.g., 'production,staging')
+                                                    ate (e.g., 'production,staging')        [string]
       --env-map, --envMap                           Environment mapping in format 'source1:dest1,sou
                                                     rce2:dest2' (e.g., 'prod:production,dev:developm
                                                     ent')
@@ -39,9 +39,9 @@ snapshot[`help text: migrate 1`] = `
       --dry-run, --dryRun                           Preview migration without making any changes
                                                                                            [boolean]
       --include-flags, --includeFlags               Comma-separated list of flag keys to migrate (on
-                                                    ly these flags)
+                                                    ly these flags)                         [string]
       --exclude-flags, --excludeFlags               Comma-separated list of flag keys to exclude fro
-                                                    m migration
+                                                    m migration                             [string]
       --create-project, --createProject             Create the destination project if it doesn't exi
                                                     st, with the migrated environments     [boolean]
       --dest-project-name, --destProjectName        Name for a project created by --create-project (
