@@ -768,7 +768,7 @@ Flags are migrated in prerequisite order, so prerequisite links land correctly. 
 `scripts/verify-segments.ts` compares the source and destination after a migration:
 
 ```bash
-deno run --allow-net --allow-read "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL" scripts/verify-segments.ts SOURCE_PROJECT DEST_PROJECT [keyPrefix] \
+deno run --allow-net --allow-read "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME" scripts/verify-segments.ts SOURCE_PROJECT DEST_PROJECT [keyPrefix] \
   [--source-domain app.launchdarkly.com] [--dest-domain app.eu.launchdarkly.com] \
   [--env-map prod:production,dev:development]
 ```
@@ -1484,7 +1484,7 @@ The project includes a **Flag Import Tool** that allows you to bulk create featu
    deno task import-flags -f my_flags.json -p PROJECT_KEY
 
    # Or using deno run directly
-   deno run --allow-net --allow-read --allow-write "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL" src/scripts/third-party-migrations/import_flags_from_external.ts -f my_flags.json -p PROJECT_KEY
+   deno run --allow-net --allow-read --allow-write "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME" src/scripts/third-party-migrations/import_flags_from_external.ts -f my_flags.json -p PROJECT_KEY
    ```
 
 ### File Formats

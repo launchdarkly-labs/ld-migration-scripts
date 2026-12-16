@@ -53,7 +53,8 @@ const DEFAULT_WORKFLOW_STEPS: StepName[] = [
 
 // npm yargs reads a few environment variables (locale, terminal, wrap width).
 // Scope the permission to those instead of granting --allow-env.
-const YARGS_ENV_PERMISSION = "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL";
+const YARGS_ENV_PERMISSION =
+  "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME";
 
 const inputArgs: Arguments = workflowArgs(Deno.args).parse() as Arguments;
 

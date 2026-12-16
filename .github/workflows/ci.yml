@@ -38,4 +38,4 @@ jobs:
         run: deno check --frozen src/ scripts/
 
       - name: Test
-        run: deno test --frozen --allow-read --allow-write "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL" src/
+        run: deno test --frozen --allow-read --allow-write "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME" src/
