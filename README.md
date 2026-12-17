@@ -768,7 +768,7 @@ Flags are migrated in prerequisite order, so prerequisite links land correctly. 
 `scripts/verify-segments.ts` compares the source and destination after a migration:
 
 ```bash
-deno run --allow-net --allow-read scripts/verify-segments.ts SOURCE_PROJECT DEST_PROJECT [keyPrefix] \
+deno run --allow-net --allow-read "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME" scripts/verify-segments.ts SOURCE_PROJECT DEST_PROJECT [keyPrefix] \
   [--source-domain app.launchdarkly.com] [--dest-domain app.eu.launchdarkly.com] \
   [--env-map prod:production,dev:development]
 ```
@@ -1369,6 +1369,11 @@ don't need to specify them manually.
   checking by hand that the aborted run created them; see the revert section on merged destinations.
 - `--dry-run`: (Optional) Preview without writing to the destination or the sync manifest.
 
+Option values are read as text in every script, except options that are numbers
+(`--concurrency` here, `-r` of `estimate_migration_time.ts`), so numeric-looking
+flag keys, project keys and environment keys such as `0.0`, `0.50` or `1e3` are
+used exactly as typed. `--include-flags`, `--exclude-flags` and `-e` need a value.
+
 **Exit code.** After the summary, `migrate` reconciles the flag keys (and segment keys per mapped environment) in the source data against the destination and exits with code `1` when any flag or segment failed to create or update, is missing from the destination, or when the reconciliation itself could not be completed (flags skipped by `--since` are out of scope). The workflow runner stops at that step. Exit code `0` means every resource in scope is present in the destination; use `scripts/verify-segments.ts` or an external field-level comparison for content parity.
 
 ### estimate_time.ts
@@ -1484,7 +1489,7 @@ The project includes a **Flag Import Tool** that allows you to bulk create featu
    deno task import-flags -f my_flags.json -p PROJECT_KEY
 
    # Or using deno run directly
-   deno run --allow-net --allow-read --allow-write src/scripts/third-party-migrations/import_flags_from_external.ts -f my_flags.json -p PROJECT_KEY
+   deno run --allow-net --allow-read --allow-write "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME" src/scripts/third-party-migrations/import_flags_from_external.ts -f my_flags.json -p PROJECT_KEY
    ```
 
 ### File Formats

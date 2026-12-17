@@ -6,7 +6,7 @@
  * Default behavior: Runs full workflow (extract → map → migrate)
  */
 
-import yargs from "https://deno.land/x/yargs@v17.7.2-deno/deno.ts";
+import { workflowArgs } from "../../utils/cli_args.ts";
 import { parse as parseYaml } from "https://deno.land/std@0.224.0/yaml/parse.ts";
 import * as Colors from "https://deno.land/std@0.149.0/fmt/colors.ts";
 import {
@@ -51,19 +51,12 @@ const DEFAULT_WORKFLOW_STEPS: StepName[] = [
   "migrate",
 ];
 
-const inputArgs: Arguments = yargs(Deno.args)
-  .alias("f", "config")
-  .option("config", {
-    type: "string",
-    description: "Path to workflow configuration YAML file",
-  })
-  .describe("f", "Path to workflow configuration YAML file")
-  .option("dry-run", {
-    type: "boolean",
-    description:
-      "Preview only: every step that writes to LaunchDarkly runs as a dry run, whatever the YAML says",
-  })
-  .parse() as Arguments;
+// npm yargs reads a few environment variables (locale, terminal, wrap width).
+// Scope the permission to those instead of granting --allow-env.
+const YARGS_ENV_PERMISSION =
+  "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME";
+
+const inputArgs: Arguments = workflowArgs(Deno.args).parse() as Arguments;
 
 const unknownFlags = unknownWorkflowFlags(Deno.args);
 if (unknownFlags.length > 0) {
@@ -201,7 +194,7 @@ const addBooleanFlag = (
 const buildExtractSourceArgs = (config: WorkflowConfig): string[] => {
   const baseArgs = buildBaseRunArgs(
     "src/scripts/launchdarkly-migrations/source_from_ld.ts",
-    ["--allow-net", "--allow-read", "--allow-write"],
+    ["--allow-net", "--allow-read", "--allow-write", YARGS_ENV_PERMISSION],
   );
 
   let args = [...baseArgs, "-p", coerceProjectKey(config.source.projectKey)!];
@@ -456,7 +449,7 @@ const buildMigrationArgs = (config: WorkflowConfig): string[] => {
 const buildMigrateArgs = (config: WorkflowConfig): string[] => {
   const baseArgs = buildBaseRunArgs(
     "src/scripts/launchdarkly-migrations/migrate_between_ld_instances.ts",
-    ["--allow-net", "--allow-read", "--allow-write"],
+    ["--allow-net", "--allow-read", "--allow-write", YARGS_ENV_PERMISSION],
   );
 
   const withProjects = [
@@ -567,7 +560,7 @@ const buildRevertArgs = (config: WorkflowConfig): string[] => {
 
   const baseArgs = buildBaseRunArgs(
     "src/scripts/launchdarkly-migrations/revert_migration.ts",
-    ["--allow-net", "--allow-read", "--allow-write"],
+    ["--allow-net", "--allow-read", "--allow-write", YARGS_ENV_PERMISSION],
   );
 
   // Use the config file itself as the -f parameter (revert reads from it).

@@ -224,13 +224,13 @@ See [docs/launchdarkly-migration-role.md](../docs/launchdarkly-migration-role.md
 After migrating, compare segments, big segment members and views between the two projects:
 
 ```bash
-deno run --allow-net --allow-read scripts/verify-segments.ts my-source-project my-dest-project
+deno run --allow-net --allow-read "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME" scripts/verify-segments.ts my-source-project my-dest-project
 ```
 
 For a cross-instance or environment-mapped migration, pass the same domains and mapping as the migration:
 
 ```bash
-deno run --allow-net --allow-read scripts/verify-segments.ts my-source-project my-dest-project \
+deno run --allow-net --allow-read "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME" scripts/verify-segments.ts my-source-project my-dest-project \
   --dest-domain app.eu.launchdarkly.com --env-map prod:production,dev:development
 ```
 

@@ -1,4 +1,4 @@
-import yargs from "https://deno.land/x/yargs@v17.7.2-deno/deno.ts";
+import { sourceFromLdArgs } from "../../utils/cli_args.ts";
 import {
   // ensureDir,
   ensureDirSync,
@@ -27,35 +27,7 @@ interface Arguments {
   extractViews?: boolean;
 }
 
-const inputArgs: Arguments = yargs(Deno.args)
-  .alias("p", "projKey")
-  .alias("domain", "domain")
-  .describe("domain", "LaunchDarkly domain (default: app.launchdarkly.com)")
-  .boolean("extract-segments")
-  .default("extract-segments", false)
-  .describe(
-    "extract-segments",
-    "Whether to extract segment data (default: false)",
-  )
-  .boolean("extract-big-segments")
-  .default("extract-big-segments", false)
-  .describe(
-    "extract-big-segments",
-    "Also export members of larger list-based (big) segments as CSV (default: false)",
-  )
-  .boolean("include-archived")
-  .default("include-archived", false)
-  .describe(
-    "include-archived",
-    "Also list archived flags (the API omits them by default) (default: false)",
-  )
-  .boolean("extract-views")
-  .default("extract-views", true)
-  .describe(
-    "extract-views",
-    "Extract views and their linked flags and segments (default: true; --extract-views=false to skip)",
-  )
-  .parse() as Arguments;
+const inputArgs: Arguments = sourceFromLdArgs(Deno.args).parse() as Arguments;
 
 // ensure output directory exists
 const projPath =

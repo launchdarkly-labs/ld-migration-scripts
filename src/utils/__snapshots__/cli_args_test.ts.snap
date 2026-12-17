@@ -1,0 +1,139 @@
+export const snapshot = {};
+
+snapshot[`help text: migrate 1`] = `
+\`Options:
+      --help                                        Show help                              [boolean]
+      --version                                     Show version number                    [boolean]
+      --migrate-big-segments, --migrateBigSegments  Import big segment members from CSVs exported du
+                                                    ring extraction (extract with --extract-big-segm
+                                                    ents)                                  [boolean]
+      --adopt-unresolved, --adoptUnresolved         Record the destination resources an incomplete s
+                                                    ync manifest lists as untracked as this migratio
+                                                    n's copies (after verifying by hand that the abo
+                                                    rted run created them)                 [boolean]
+      --propagate-archived, --propagateArchived     Archive the destination copy of a recorded flag
+                                                    that was archived in the source since it was mig
+                                                    rated (default: true; --propagate-archived=false
+                                                     to skip)                              [boolean]
+      --migrate-views, --migrateViews               Recreate the source project's views and link fla
+                                                    gs and segments to them (default: true; --migrat
+                                                    e-views=false to skip)                 [boolean]
+  -c, --conflictPrefix                              Prefix to use when resolving key conflicts (e.g.
+                                                    , 'imported-')
+      --tags                                        Comma-separated tags to add to migrated flags an
+                                                    d segments                              [string]
+      --on-conflict, --onConflict                   What to do when a flag/segment key already exist
+                                                    s and is not a copy recorded in the sync manifes
+                                                    t (recorded copies are always updated): prompt (
+                                                    interactive), skip, overwrite (default), prefix
+                                                    (requires -c), abort
+                                         [choices: "prompt", "skip", "overwrite", "prefix", "abort"]
+  -v, --targetView                                  View key to link all migrated flags to
+  -e, --environments                                Comma-separated list of environment keys to migr
+                                                    ate (e.g., 'production,staging')        [string]
+      --env-map, --envMap                           Environment mapping in format 'source1:dest1,sou
+                                                    rce2:dest2' (e.g., 'prod:production,dev:developm
+                                                    ent')
+  -f, --config                                      Path to YAML config file. CLI arguments override
+                                                     config file values.
+      --dry-run, --dryRun                           Preview migration without making any changes
+                                                                                           [boolean]
+      --include-flags, --includeFlags               Comma-separated list of flag keys to migrate (on
+                                                    ly these flags)                         [string]
+      --exclude-flags, --excludeFlags               Comma-separated list of flag keys to exclude fro
+                                                    m migration                             [string]
+      --create-project, --createProject             Create the destination project if it doesn't exi
+                                                    st, with the migrated environments     [boolean]
+      --dest-project-name, --destProjectName        Name for a project created by --create-project (
+                                                    default: destination key if it differs from the
+                                                    source key, else the source project name)
+                                                                                            [string]
+      --create-environments, --createEnvironments   Create environments missing from the destination
+                                                     project using source environment settings
+                                                                                           [boolean]
+  -i, --incremental                                 Skip flags unchanged since last sync (version-ba
+                                                    sed)                                   [boolean]
+  -m, --assignMaintainerIds                                               [boolean] [default: false]
+  -s, --migrateSegments                                                    [boolean] [default: true]\`
+`;
+
+snapshot[`help text: workflow 1`] = `
+"Options:
+      --help     Show help                                                                 [boolean]
+      --version  Show version number                                                       [boolean]
+  -f, --config   Path to workflow configuration YAML file                                   [string]
+      --dry-run  Preview only: every step that writes to LaunchDarkly runs as a dry run, whatever th
+                 e YAML says                                                               [boolean]"
+`;
+
+snapshot[`help text: source-from-ld 1`] = `
+"Options:
+  --help                  Show help                                                        [boolean]
+  --version               Show version number                                              [boolean]
+  --extract-segments      Whether to extract segment data (default: false)[boolean] [default: false]
+  --extract-big-segments  Also export members of larger list-based (big) segments as CSV (default: f
+                          alse)                                           [boolean] [default: false]
+  --include-archived      Also list archived flags (the API omits them by default) (default: false)
+                                                                          [boolean] [default: false]
+  --extract-views         Extract views and their linked flags and segments (default: true; --extrac
+                          t-views=false to skip)                           [boolean] [default: true]"
+`;
+
+snapshot[`help text: estimate 1`] = `
+"Options:
+      --help           Show help                                                           [boolean]
+      --version        Show version number                                                 [boolean]
+  -p, --projKeySource                                                                     [required]"
+`;
+
+snapshot[`help text: import-flags 1`] = `
+"Options:
+      --help     Show help                                                                 [boolean]
+      --version  Show version number                                                       [boolean]
+  -u, --upsert   Update existing flags instead of failing on conflict (409)
+                                                                          [boolean] [default: false]
+  -f, --file                                                                              [required]
+  -p, --project                                                                           [required]"
+`;
+
+snapshot[`help text: source-from-split 1`] = `
+"Options:
+      --help                            Show help                                          [boolean]
+      --version                         Show version number                                [boolean]
+  -w, --workspace                       Split workspace (project) ID or name              [required]
+  -p, --projKey                         Source project key to write under data/launchdarkly-migratio
+                                        ns/source/project/                                [required]
+  -t, --tag                             Only extract Split flags/segments with this tag
+  -e, --environments                    Comma-separated Split environment names to extract (default:
+                                         all)
+      --env-map, --envMap               Split env → LD env key mapping, e.g. 'Prod-Default:productio
+                                        n,Staging:test'
+      --split-base-url, --splitBaseUrl  Split API host (default: https://api.split.io)
+      --ld-tag, --ldTag                 Tag applied to everything imported (default: imported-from-s
+                                        plit)"
+`;
+
+snapshot[`help text: revert 1`] = `
+"Options:
+      --help            Show help                                                          [boolean]
+      --version         Show version number                                                [boolean]
+  -p, --project         Destination project key
+  -s, --source-project  Source project key (used to identify migrated flags)
+  -f, --config          Path to migration workflow YAML config (auto-detects settings)
+  -d, --domain          LaunchDarkly domain (default: app.launchdarkly.com)
+  -v, --views           Comma-separated list of view keys to process (overrides revert.viewKeys and
+                        migration.targetView)"
+`;
+
+snapshot[`help text: verify-segments 1`] = `
+"Usage: verify-segments.ts <sourceProj> <destProj> [keyPrefix] [--source-domain d] [--dest-domain d]
+[--env-map src:dest,...]
+
+Options:
+  --help           Show help                                                               [boolean]
+  --version        Show version number                                                     [boolean]
+  --source-domain  Source LaunchDarkly domain (default: app.launchdarkly.com)               [string]
+  --dest-domain    Destination LaunchDarkly domain (default: app.launchdarkly.com)          [string]
+  --env-map        Source to destination environment keys, 'src1:dest1,src2:dest2' (as for migrate -
+                   -env-map)                                                                [string]"
+`;

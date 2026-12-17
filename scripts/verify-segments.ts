@@ -3,7 +3,7 @@
  * Compare segments and views between a source and destination project after a migration.
  *
  * Usage:
- *   deno run --allow-net --allow-read scripts/verify-segments.ts <sourceProj> <destProj> [keyPrefix]
+ *   deno run --allow-net --allow-read "--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME" scripts/verify-segments.ts <sourceProj> <destProj> [keyPrefix]
  *     [--source-domain app.launchdarkly.com] [--dest-domain app.eu.launchdarkly.com]
  *     [--env-map prod:production,dev:development]
  *
@@ -17,7 +17,10 @@
  * Views: compares name, description, tags, maintainer (by email) and linked flags/segments.
  */
 
-import yargs from "https://deno.land/x/yargs@v17.7.2-deno/deno.ts";
+import {
+  VERIFY_SEGMENTS_USAGE as USAGE,
+  verifySegmentsArgs,
+} from "../src/utils/cli_args.ts";
 import {
   getDestinationApiKey,
   getSourceApiKey,
@@ -28,36 +31,12 @@ import {
 } from "../src/utils/big_segments.ts";
 import { extractViews } from "../src/utils/views.ts";
 
-const USAGE =
-  "Usage: verify-segments.ts <sourceProj> <destProj> [keyPrefix] [--source-domain d] [--dest-domain d] [--env-map src:dest,...]";
-const argv = yargs(Deno.args)
-  .usage(USAGE)
-  // Project keys and prefixes are identifiers: "1e3" must stay "1e3", not become 1000
-  .parserConfiguration({
-    "parse-positional-numbers": false,
-    "parse-numbers": false,
-  })
-  .string("source-domain")
-  .describe(
-    "source-domain",
-    "Source LaunchDarkly domain (default: app.launchdarkly.com)",
-  )
-  .string("dest-domain")
-  .describe(
-    "dest-domain",
-    "Destination LaunchDarkly domain (default: app.launchdarkly.com)",
-  )
-  .string("env-map")
-  .describe(
-    "env-map",
-    "Source to destination environment keys, 'src1:dest1,src2:dest2' (as for migrate --env-map)",
-  )
-  .parse() as {
-    _: Array<string | number>;
-    sourceDomain?: string;
-    destDomain?: string;
-    envMap?: string;
-  };
+const argv = verifySegmentsArgs(Deno.args).parse() as {
+  _: Array<string | number>;
+  sourceDomain?: string;
+  destDomain?: string;
+  envMap?: string;
+};
 
 const [sourceProj, destProj, keyPrefix = ""] = argv._.map(String);
 if (!sourceProj || !destProj) {
