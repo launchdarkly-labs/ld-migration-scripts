@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.6.2] - 2026-12-17
+
+### Fixed
+
+- `migrate`: reading a flag back from the destination no longer fails since the flags API change of 2026-12-10 (gonfalon#84282). `migrate` read each created or existing flag with `?env=*`, which the API used to treat as "all environments" and now answers with 404 "Unknown environment key *"; the read now sends no `env` param, which returns every environment. A failed read was also silent: `migrate` went on with the source's variation IDs, re-patched every environment and skipped flag-level updates of existing flags. Now the flag is reported as failed with the HTTP status, and its environments are left for a re-run. A destination flag this migration does not own (`--on-conflict overwrite`, or a 409 on create) that cannot be read gets no sync manifest entry, since nothing was written to it and `revert` deletes every flag the manifest records. In a dry run only a 404 for a flag that would be created is expected; any other read failure is reported as an error. Found on the Motion migration (#42)
+
 ## [3.6.1] - 2026-10-28
 
 ### Fixed
