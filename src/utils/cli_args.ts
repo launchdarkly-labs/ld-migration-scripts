@@ -147,6 +147,26 @@ export const revertArgs = (argv: string[]) =>
       "Identify migrated flags from the sync manifest or extracted source data (default: true; --no-use-source-data scans the destination for description markers instead)",
     );
 
+const MIGRATE_LIST_OPTIONS = ["environments", "include-flags", "exclude-flags"];
+
+/** True unless the value is a string with a non-blank entry; "", " ", "," and a negated option's false are empty */
+const isEmptyList = (value: unknown): boolean =>
+  typeof value !== "string" ||
+  value.split(",").every((s) => s.trim() === "");
+
+/**
+ * yargs coercions that reject an empty list (given once, in any repeat, or negated) and join
+ * repeated values with commas, so `-e a -e b` reaches the script as "a,b" instead of an array
+ */
+const nonEmptyListCoercions = (keys: string[]) =>
+  Object.fromEntries(keys.map((key) => [key, (value: unknown): string => {
+    const values = [value].flat();
+    if (values.some(isEmptyList)) {
+      throw new Error(`--${key} requires a non-empty comma-separated list`);
+    }
+    return values.join(",");
+  }]));
+
 export const migrateArgs = (argv: string[]) =>
   yargs(argv)
     // Keys and filter lists are identifiers: "0.0" must stay "0.0", not become 0
@@ -170,6 +190,9 @@ export const migrateArgs = (argv: string[]) =>
     .alias("include-flags", "includeFlags")
     .alias("exclude-flags", "excludeFlags")
     .string(["p", "d", "e", "include-flags", "exclude-flags"])
+    // An empty list here would disable the filter and widen the migration
+    .requiresArg(MIGRATE_LIST_OPTIONS)
+    .coerce(nonEmptyListCoercions(MIGRATE_LIST_OPTIONS))
     .alias("concurrency", "concurrency")
     .alias("migrate-big-segments", "migrateBigSegments")
     .boolean("migrate-big-segments")

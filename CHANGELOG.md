@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `migrate`: values that look like numbers are no longer converted to numbers. `--include-flags 0.0` used to become `0` and the filter was skipped, so every flag was migrated; `--include-flags 0.50` became `0.5` and crashed. `--exclude-flags`, `-p`, `-d` and `-e` had the same problem. `--concurrency` is still a number
+- `migrate`: `-e`/`--environments`, `--include-flags` and `--exclude-flags` now require a non-empty comma-separated list. A bare `--include-flags` used to parse as an empty string, which skipped the include filter and replaced a configured `includeFlags` list, so every flag was migrated. A bare `--exclude-flags` dropped configured exclusions, and a bare `-e` selected every environment when the config had no `environments` list. Bare options, empty or blank values (`--include-flags=`, `""`, `","`) and negated forms (`--no-include-flags`) now stop with a usage error before anything is migrated
+- `migrate`: repeating one of these options (`-e prod -e staging`) now combines the values into one list. It used to crash
 
 ## [3.6.1] - 2026-10-28
 

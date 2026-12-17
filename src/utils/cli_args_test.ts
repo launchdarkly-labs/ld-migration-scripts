@@ -124,9 +124,9 @@ Deno.test("migrate: aliases, coercion, choices and repeated flags", () => {
       concurrency: 5,
       "on-conflict": "skip",
       onConflict: "skip",
-      // A repeated flag becomes an array; callers must handle that.
-      e: ["x", "y"],
-      environments: ["x", "y"],
+      // Repeated list options are joined into one comma-separated string.
+      e: "x,y",
+      environments: "x,y",
     },
   );
 });
@@ -201,9 +201,109 @@ Deno.test("migrate: --include-flags / --exclude-flags preserve numeric-looking v
   }
 });
 
-Deno.test("migrate: bare --include-flags / --exclude-flags are empty strings", () => {
-  assertEquals(parse(migrateArgs, ["--include-flags"]).includeFlags, "");
-  assertEquals(parse(migrateArgs, ["--exclude-flags"]).excludeFlags, "");
+const FILTER_OPTIONS = [
+  "--include-flags",
+  "--includeFlags",
+  "--exclude-flags",
+  "--excludeFlags",
+  "-e",
+  "--environments",
+];
+
+Deno.test("migrate: bare filter options are usage errors", () => {
+  for (const option of FILTER_OPTIONS) {
+    assertStringIncludes(
+      parseError(migrateArgs, [option]),
+      "Not enough arguments following",
+    );
+    assertStringIncludes(
+      parseError(migrateArgs, [option, "--dry-run"]),
+      "Not enough arguments following",
+    );
+  }
+});
+
+Deno.test("migrate: filter options with an empty list are usage errors", () => {
+  for (const option of FILTER_OPTIONS) {
+    for (const value of ["", " ", ",", " , "]) {
+      assertStringIncludes(
+        parseError(migrateArgs, [option, value]),
+        "requires a non-empty comma-separated list",
+      );
+    }
+  }
+  assertStringIncludes(
+    parseError(migrateArgs, ["--include-flags="]),
+    "requires a non-empty comma-separated list",
+  );
+  for (const option of ["--exclude-flags=", "--environments=", "-e="]) {
+    assertStringIncludes(
+      parseError(migrateArgs, [option]),
+      "requires a non-empty comma-separated list",
+    );
+  }
+  assertStringIncludes(
+    parseError(migrateArgs, ["-e", "x", "-e", ""]),
+    "requires a non-empty comma-separated list",
+  );
+});
+
+Deno.test("migrate: negated filter options are usage errors", () => {
+  for (
+    const option of [
+      "--no-include-flags",
+      "--no-includeFlags",
+      "--no-exclude-flags",
+      "--no-excludeFlags",
+      "--no-e",
+      "--no-environments",
+    ]
+  ) {
+    assertStringIncludes(
+      parseError(migrateArgs, [option]),
+      "requires a non-empty comma-separated list",
+    );
+  }
+});
+
+Deno.test("migrate: repeated filter options are joined into one list", () => {
+  const args = parse(migrateArgs, [
+    "--include-flags",
+    "a",
+    "--includeFlags",
+    "b,c",
+    "--exclude-flags",
+    "x",
+    "--exclude-flags",
+    "y",
+    "-e",
+    "prod",
+    "--environments",
+    "0.0",
+  ]);
+  assertEquals(args.includeFlags, "a,b,c");
+  assertEquals(args["include-flags"], "a,b,c");
+  assertEquals(args.excludeFlags, "x,y");
+  assertEquals(args["exclude-flags"], "x,y");
+  assertEquals(args.environments, "prod,0.0");
+  assertEquals(args.e, "prod,0.0");
+});
+
+Deno.test("migrate: filter lists with some blank entries are accepted", () => {
+  for (const value of ["a,,b", "a, ", " ,a"]) {
+    const args = parse(migrateArgs, [
+      "--include-flags",
+      value,
+      "--exclude-flags",
+      value,
+      "-e",
+      value,
+    ]);
+    assertEquals(args.includeFlags, value);
+    assertEquals(args.excludeFlags, value);
+    assertEquals(args.environments, value);
+  }
+  assertEquals(parse(migrateArgs, ["--include-flags=a"]).includeFlags, "a");
 });
 
 Deno.test("migrate: project keys, environments and other values stay strings", () => {
