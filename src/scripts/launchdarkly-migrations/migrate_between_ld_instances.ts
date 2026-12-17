@@ -4205,6 +4205,7 @@ async function processOneFlag(
     let destinationVariations = flag.variations; // Fallback to source variations
     let destinationFlag: any = null;
     let destReadFailure: string | null = null;
+    let destReadStatus: number | undefined;
 
     try {
       // A single-flag GET with no env param returns every environment. Never pass env=*: the API
@@ -4215,6 +4216,7 @@ async function processOneFlag(
         `flags/${inputArgs.projKeyDest}/${createdFlagKey}`,
       );
       const destFlagResp = await rateLimitRequest(destFlagReq, "flags");
+      destReadStatus = destFlagResp.status;
 
       if (destFlagResp.status === 200) {
         destinationFlag = await destFlagResp.json();
@@ -4232,8 +4234,10 @@ async function processOneFlag(
       destReadFailure = err instanceof Error ? err.message : String(err);
     }
 
-    // In a dry run a flag that was "created" does not exist yet, so a failed read is expected
-    const destReadExpectedToFail = inputArgs.dryRun && !flagAlreadyExisted;
+    // In a dry run a flag that was "created" does not exist yet, so a 404 is expected. Any other
+    // failure (403, a persistent 5xx, a network error) would fail the real run too, so it is reported.
+    const destReadExpectedToFail = inputArgs.dryRun && !flagAlreadyExisted &&
+      destReadStatus === 404;
     const skipEnvPatches = destinationFlag == null && !destReadExpectedToFail;
     if (destinationFlag == null && destReadExpectedToFail) {
       console.log(
@@ -4254,6 +4258,13 @@ async function processOneFlag(
         flag.key,
         `destination read failed (${destReadFailure}); environments not migrated`,
       );
+      if (flagAlreadyExisted && !recorded.recorded) {
+        // A destination flag this migration does not own (overwrite, or a 409 on create) and wrote
+        // nothing to: it gets no manifest entry, which would make revert delete it, and is not a
+        // pending write for the incomplete marker
+        flagsAttempted.delete(flag.key);
+        return { incrementalSkipCountDelta, incrementalEnvSkipCountDelta };
+      }
     }
 
     // This migration's own earlier copy: anything edited in the destination since is left as it is
