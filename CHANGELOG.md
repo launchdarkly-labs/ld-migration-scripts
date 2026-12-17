@@ -7,10 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.6.3] - 2026-12-17
 
 ### Security
 
-- Replaced the `deno.land/x/yargs@v17.7.2-deno` port with `npm:yargs@17.7.3`. The port pinned `y18n@5.0.0`, which has a prototype pollution vulnerability (CVE-2020-7774, GHSA-c4w7-xm78-47vh); `npm:yargs` resolves `y18n@5.0.8`. The scripts did not call the vulnerable y18n APIs, so exposure was low
 - Replaced the `deno.land/x/yargs@v17.7.2-deno` port with `npm:yargs@17.7.3`. The port pinned `y18n@5.0.0`, which has a prototype pollution vulnerability (CVE-2020-7774, GHSA-c4w7-xm78-47vh); `npm:yargs` resolves `y18n@5.0.8`. The scripts did not call the vulnerable y18n APIs, so exposure was low (#43)
 
 ### Changed
