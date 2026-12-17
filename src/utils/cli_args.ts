@@ -8,8 +8,20 @@
  */
 import yargs from "yargs";
 
+/**
+ * Every builder starts here. Project keys, flag keys, environment keys, IDs and paths are
+ * identifiers, so values that look like numbers stay strings: npm yargs would turn "1.0" into 1
+ * and "0.50" into 0.5 (the deno.land port it replaced kept such values). Options that are numbers
+ * are declared with .number(), which still coerces them.
+ */
+const cli = (argv: string[]) =>
+  yargs(argv).parserConfiguration({
+    "parse-numbers": false,
+    "parse-positional-numbers": false,
+  });
+
 export const workflowArgs = (argv: string[]) =>
-  yargs(argv)
+  cli(argv)
     .alias("f", "config")
     .option("config", {
       type: "string",
@@ -23,7 +35,7 @@ export const workflowArgs = (argv: string[]) =>
     });
 
 export const sourceFromLdArgs = (argv: string[]) =>
-  yargs(argv)
+  cli(argv)
     .alias("p", "projKey")
     .alias("domain", "domain")
     .describe("domain", "LaunchDarkly domain (default: app.launchdarkly.com)")
@@ -53,14 +65,14 @@ export const sourceFromLdArgs = (argv: string[]) =>
     );
 
 export const estimateArgs = (argv: string[]) =>
-  yargs(argv)
+  cli(argv)
     .alias("p", "projKeySource")
     .alias("r", "rateLimit")
     .number("r")
     .demandOption(["p"]);
 
 export const importFlagsArgs = (argv: string[]) =>
-  yargs(argv)
+  cli(argv)
     .alias("f", "file")
     .alias("p", "project")
     .alias("d", "dry-run")
@@ -78,7 +90,7 @@ export const importFlagsArgs = (argv: string[]) =>
     );
 
 export const sourceFromSplitArgs = (argv: string[]) =>
-  yargs(argv)
+  cli(argv)
     .alias("w", "workspace")
     .alias("p", "projKey")
     .alias("t", "tag")
@@ -111,7 +123,7 @@ export const sourceFromSplitArgs = (argv: string[]) =>
     );
 
 export const revertArgs = (argv: string[]) =>
-  yargs(argv)
+  cli(argv)
     .alias("p", "project")
     .alias("s", "source-project")
     .alias("d", "domain")
@@ -148,9 +160,7 @@ export const revertArgs = (argv: string[]) =>
     );
 
 export const migrateArgs = (argv: string[]) =>
-  yargs(argv)
-    // Keys and filter lists are identifiers: "0.0" must stay "0.0", not become 0
-    .parserConfiguration({ "parse-numbers": false })
+  cli(argv)
     .alias("p", "projKeySource")
     .alias("d", "projKeyDest")
     .alias("m", "assignMaintainerIds")
@@ -170,6 +180,20 @@ export const migrateArgs = (argv: string[]) =>
     .alias("include-flags", "includeFlags")
     .alias("exclude-flags", "excludeFlags")
     .string(["p", "d", "e", "include-flags", "exclude-flags"])
+    // A bare filter would parse as "" and override the configured list with "everything"
+    .requiresArg(["e", "include-flags", "exclude-flags"])
+    .check((args: Record<string, unknown>) => {
+      for (const key of ["include-flags", "exclude-flags"]) {
+        const value = args[key];
+        if (
+          typeof value === "string" &&
+          value.split(",").every((k) => k.trim() === "")
+        ) {
+          throw new Error(`--${key} needs at least one flag key`);
+        }
+      }
+      return true;
+    })
     .alias("concurrency", "concurrency")
     .alias("migrate-big-segments", "migrateBigSegments")
     .boolean("migrate-big-segments")
@@ -280,13 +304,9 @@ export const VERIFY_SEGMENTS_USAGE =
   "Usage: verify-segments.ts <sourceProj> <destProj> [keyPrefix] [--source-domain d] [--dest-domain d] [--env-map src:dest,...]";
 
 export const verifySegmentsArgs = (argv: string[]) =>
-  yargs(argv)
+  cli(argv)
     .usage(VERIFY_SEGMENTS_USAGE)
     // Project keys and prefixes are identifiers: "1e3" must stay "1e3", not become 1000
-    .parserConfiguration({
-      "parse-positional-numbers": false,
-      "parse-numbers": false,
-    })
     .string("source-domain")
     .describe(
       "source-domain",

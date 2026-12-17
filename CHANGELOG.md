@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `migrate`: values that look like numbers are no longer converted to numbers. `--include-flags 0.0` used to become `0` and the filter was skipped, so every flag was migrated; `--include-flags 0.50` became `0.5` and crashed. `--exclude-flags`, `-p`, `-d` and `-e` had the same problem. `--concurrency` is still a number (#43)
+- Values that look like numbers stay strings in every script (`migrate`, `revert`, `source-from-ld`, `estimate-migration-time`, `import-flags`, `source-from-split`, `workflow`, `verify-segments`). `npm:yargs` turns `1.0` into `1` and `0.50` into `0.5`, which the deno.land port did not, so a project, flag or environment key like that would have been read as another key; the port did turn `1e3` into `1000`, which now stays `1e3` too. Options that are numbers (`migrate --concurrency`, `estimate-migration-time -r`) are still numbers (#43)
+- `migrate`: `--include-flags` or `--exclude-flags` with no flag key in it (`--include-flags=`, `--include-flags ,`) is now a usage error. It overrode the configured list with an empty one, so `--include-flags=` migrated every flag. A bare `--include-flags`, `--exclude-flags` or `-e` is a usage error too, instead of a crash (#43)
 
 ## [3.6.2] - 2026-12-17
 

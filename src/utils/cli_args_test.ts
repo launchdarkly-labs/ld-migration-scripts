@@ -201,9 +201,33 @@ Deno.test("migrate: --include-flags / --exclude-flags preserve numeric-looking v
   }
 });
 
-Deno.test("migrate: bare --include-flags / --exclude-flags are empty strings", () => {
-  assertEquals(parse(migrateArgs, ["--include-flags"]).includeFlags, "");
-  assertEquals(parse(migrateArgs, ["--exclude-flags"]).excludeFlags, "");
+Deno.test("migrate: bare --include-flags / --exclude-flags / -e are rejected", () => {
+  // "" would override the configured list and select everything
+  for (const flag of ["--include-flags", "--exclude-flags", "-e"]) {
+    assertStringIncludes(
+      parseError(migrateArgs, [flag]),
+      "Not enough arguments following",
+    );
+    assertStringIncludes(
+      parseError(migrateArgs, [flag, "--dry-run"]),
+      "Not enough arguments following",
+    );
+  }
+});
+
+Deno.test("migrate: empty --include-flags / --exclude-flags lists are rejected", () => {
+  for (const key of ["include-flags", "exclude-flags"]) {
+    for (const value of ["", " ", ",", " , "]) {
+      assertStringIncludes(
+        parseError(migrateArgs, [`--${key}=${value}`]),
+        `--${key} needs at least one flag key`,
+      );
+    }
+  }
+  assertEquals(
+    parse(migrateArgs, ["--include-flags", "a,,b"]).includeFlags,
+    "a,,b",
+  );
 });
 
 Deno.test("migrate: project keys, environments and other values stay strings", () => {
@@ -311,9 +335,9 @@ Deno.test("source-from-ld: --extract-views=false and flags", () => {
   assertEquals(args.domain, "app.eu.launchdarkly.com");
 });
 
-Deno.test("source-from-ld: a numeric-looking project key is coerced to a number", () => {
-  // Existing behavior (no .string("p")). Recorded so a change is noticed.
-  assertEquals(parse(sourceFromLdArgs, ["-p", "1e3"]).projKey, 1000);
+Deno.test("source-from-ld: a numeric-looking project key stays a string", () => {
+  // The deno.land port turned "1e3" into 1000; keys are identifiers, so it stays "1e3"
+  assertEquals(parse(sourceFromLdArgs, ["-p", "1e3"]).projKey, "1e3");
 });
 
 // ==================== estimate-migration-time ====================
@@ -501,4 +525,65 @@ for (const [name, build] of Object.entries(HELP_BUILDERS)) {
 Deno.test("parse() is synchronous (scripts rely on it)", () => {
   const result = migrateArgs([]).exitProcess(false).parse();
   assertEquals(typeof result.then, "undefined");
+});
+
+// ==================== every command ====================
+
+Deno.test("every command keeps numeric-looking keys as strings", () => {
+  const values = ["1.0", "0.50", "1e3", "007", "42"];
+  const cases: [string, Builder, string[], string[]][] = [
+    ["workflow", workflowArgs, ["f"], []],
+    ["source-from-ld", sourceFromLdArgs, ["p", "domain"], []],
+    ["estimate", estimateArgs, ["p"], []],
+    ["import-flags", importFlagsArgs, ["f", "p", "o", "domain"], []],
+    [
+      "source-from-split",
+      sourceFromSplitArgs,
+      ["w", "p", "t", "e", "env-map"],
+      [],
+    ],
+    ["revert", revertArgs, ["p", "s", "d", "f", "v"], []],
+    ["migrate", migrateArgs, [
+      "p",
+      "d",
+      "c",
+      "v",
+      "e",
+      "f",
+      "since",
+      "include-flags",
+      "exclude-flags",
+    ], []],
+    ["verify-segments", verifySegmentsArgs, [
+      "source-domain",
+      "dest-domain",
+      "env-map",
+    ], ["a", "b"]],
+  ];
+  for (const [name, build, options, positionals] of cases) {
+    for (const value of values) {
+      const argv = [
+        ...positionals,
+        ...options.flatMap((o) => [o.length === 1 ? `-${o}` : `--${o}`, value]),
+      ];
+      const args = parse(build, argv);
+      for (const option of options) {
+        assertEquals(args[option], value, `${name} ${option} ${value}`);
+      }
+    }
+  }
+});
+
+Deno.test("workflow and verify-segments keep numeric-looking positionals as strings", () => {
+  assertEquals(parse(workflowArgs, ["2026.10"])._, ["2026.10"]);
+  assertEquals(parse(verifySegmentsArgs, ["1.0", "0.50", "007"])._, [
+    "1.0",
+    "0.50",
+    "007",
+  ]);
+});
+
+Deno.test("options declared as numbers are still numbers", () => {
+  assertEquals(parse(estimateArgs, ["-p", "a", "-r", "7.5"]).rateLimit, 7.5);
+  assertEquals(parse(migrateArgs, ["--concurrency", "4"]).concurrency, 4);
 });

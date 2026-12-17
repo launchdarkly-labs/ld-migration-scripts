@@ -1369,9 +1369,10 @@ don't need to specify them manually.
   checking by hand that the aborted run created them; see the revert section on merged destinations.
 - `--dry-run`: (Optional) Preview without writing to the destination or the sync manifest.
 
-All `migrate` option values are read as text, never as numbers, so numeric-looking
-flag keys, project keys and environment keys such as `0.0`, `0.50` or `007` are
-used exactly as typed.
+Option values are read as text in every script, except options that are numbers
+(`--concurrency` here, `-r` of `estimate_migration_time.ts`), so numeric-looking
+flag keys, project keys and environment keys such as `0.0`, `0.50` or `1e3` are
+used exactly as typed. `--include-flags`, `--exclude-flags` and `-e` need a value.
 
 **Exit code.** After the summary, `migrate` reconciles the flag keys (and segment keys per mapped environment) in the source data against the destination and exits with code `1` when any flag or segment failed to create or update, is missing from the destination, or when the reconciliation itself could not be completed (flags skipped by `--since` are out of scope). The workflow runner stops at that step. Exit code `0` means every resource in scope is present in the destination; use `scripts/verify-segments.ts` or an external field-level comparison for content parity.
 
