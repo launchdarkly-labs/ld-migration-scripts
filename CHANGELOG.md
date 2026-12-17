@@ -7,20 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.6.2] - 2026-12-15
+## [3.6.3] - 2026-12-17
 
 ### Security
 
-- Replaced the `deno.land/x/yargs@v17.7.2-deno` port with `npm:yargs@17.7.3`. The port pinned `y18n@5.0.0`, which has a prototype pollution vulnerability (CVE-2020-7774, GHSA-c4w7-xm78-47vh); `npm:yargs` resolves `y18n@5.0.8`. The scripts did not call the vulnerable y18n APIs, so exposure was low
+- Replaced the `deno.land/x/yargs@v17.7.2-deno` port with `npm:yargs@17.7.3`. The port pinned `y18n@5.0.0`, which has a prototype pollution vulnerability (CVE-2020-7774, GHSA-c4w7-xm78-47vh); `npm:yargs` resolves `y18n@5.0.8`. The scripts did not call the vulnerable y18n APIs, so exposure was low (#43)
 
 ### Changed
 
-- The argument definitions of every script now live in `src/utils/cli_args.ts` (no change to flags or defaults), with characterization tests in `src/utils/cli_args_test.ts` that pin down defaults, aliases, negation, coercion, choices, positionals and the `--help` text of each command
-- `npm:yargs` reads a few environment variables (locale, terminal width, shell). The tasks in `deno.json`, the `workflow` subprocesses and the CI test step now pass `--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME`. If you run a script with your own `deno run` command, add that flag (the `source-from-split` task already had `--allow-env`)
+- The argument definitions of every script now live in `src/utils/cli_args.ts` (no change to flags or defaults), with characterization tests in `src/utils/cli_args_test.ts` that pin down defaults, aliases, negation, coercion, choices, positionals and the `--help` text of each command (#43)
+- `npm:yargs` reads a few environment variables (locale, terminal width, shell). The tasks in `deno.json`, the `workflow` subprocesses and the CI test step now pass `--allow-env=YARGS_*,LC_*,LANG,LANGUAGE,_,SHELL,ZSH_NAME`. If you run a script with your own `deno run` command, add that flag (the `source-from-split` task already had `--allow-env`) (#43)
 
 ### Fixed
 
-- `migrate`: values that look like numbers are no longer converted to numbers. `--include-flags 0.0` used to become `0` and the filter was skipped, so every flag was migrated; `--include-flags 0.50` became `0.5` and crashed. `--exclude-flags`, `-p`, `-d` and `-e` had the same problem. `--concurrency` is still a number
+- `migrate`: values that look like numbers are no longer converted to numbers. `--include-flags 0.0` used to become `0` and the filter was skipped, so every flag was migrated; `--include-flags 0.50` became `0.5` and crashed. `--exclude-flags`, `-p`, `-d` and `-e` had the same problem. `--concurrency` is still a number (#43)
+
+## [3.6.2] - 2026-12-17
+
+### Fixed
+
+- `migrate`: reading a flag back from the destination no longer fails since the flags API change of 2026-12-10 (gonfalon#84282). `migrate` read each created or existing flag with `?env=*`, which the API used to treat as "all environments" and now answers with 404 "Unknown environment key *"; the read now sends no `env` param, which returns every environment. A failed read was also silent: `migrate` went on with the source's variation IDs, re-patched every environment and skipped flag-level updates of existing flags. Now the flag is reported as failed with the HTTP status, and its environments are left for a re-run. A destination flag this migration does not own (`--on-conflict overwrite`, or a 409 on create) that cannot be read gets no sync manifest entry, since nothing was written to it and `revert` deletes every flag the manifest records. In a dry run only a 404 for a flag that would be created is expected; any other read failure is reported as an error. Found on the Motion migration (#42)
 
 ## [3.6.1] - 2026-10-28
 

@@ -4081,14 +4081,19 @@ async function processOneFlag(
     // (LaunchDarkly generates new UUIDs when the flag is created)
     let destinationVariations = flag.variations; // Fallback to source variations
     let destinationFlag: any = null;
+    let destReadFailure: string | null = null;
+    let destReadStatus: number | undefined;
 
     try {
+      // A single-flag GET with no env param returns every environment. Never pass env=*: the API
+      // answers 404 when every env key passed is unknown (gonfalon#84282).
       const destFlagReq = ldAPIRequest(
         apiKey,
         domain,
-        `flags/${inputArgs.projKeyDest}/${createdFlagKey}?env=*`, // Request all environments
+        `flags/${inputArgs.projKeyDest}/${createdFlagKey}`,
       );
       const destFlagResp = await rateLimitRequest(destFlagReq, "flags");
+      destReadStatus = destFlagResp.status;
 
       if (destFlagResp.status === 200) {
         destinationFlag = await destFlagResp.json();
@@ -4098,13 +4103,45 @@ async function processOneFlag(
         ) {
           destinationVariations = destinationFlag.variations;
         }
+      } else {
+        const body = await destFlagResp.text().catch(() => "");
+        destReadFailure = `HTTP ${destFlagResp.status}: ${body.slice(0, 300)}`;
       }
-    } catch {
+    } catch (err) {
+      destReadFailure = err instanceof Error ? err.message : String(err);
+    }
+
+    // In a dry run a flag that was "created" does not exist yet, so a 404 is expected. Any other
+    // failure (403, a persistent 5xx, a network error) would fail the real run too, so it is reported.
+    const destReadExpectedToFail = inputArgs.dryRun && !flagAlreadyExisted &&
+      destReadStatus === 404;
+    const skipEnvPatches = destinationFlag == null && !destReadExpectedToFail;
+    if (destinationFlag == null && destReadExpectedToFail) {
       console.log(
-        Colors.yellow(
-          `\t⚠ Could not fetch destination flag, using source IDs (may cause issues with approval requests and skip detection)`,
+        Colors.gray(
+          `\t  (dry run: flag not in destination yet, previewing with source variation IDs)`,
         ),
       );
+    } else if (skipEnvPatches) {
+      // Patching against an unknown destination would use source variation IDs and re-apply every
+      // environment, so record the flag as failed and leave its environments for a re-run.
+      console.log(
+        Colors.red(
+          `\t✗ Could not read the destination flag back (${destReadFailure}); skipping its environments`,
+        ),
+      );
+      flagsWithErrors.add(flag.key);
+      flagErrorDetails.set(
+        flag.key,
+        `destination read failed (${destReadFailure}); environments not migrated`,
+      );
+      if (flagAlreadyExisted && !recorded.recorded) {
+        // A destination flag this migration does not own (overwrite, or a 409 on create) and wrote
+        // nothing to: it gets no manifest entry, which would make revert delete it, and is not a
+        // pending write for the incomplete marker
+        flagsAttempted.delete(flag.key);
+        return { incrementalSkipCountDelta, incrementalEnvSkipCountDelta };
+      }
     }
 
     // This migration's own earlier copy: anything edited in the destination since is left as it is
@@ -4112,13 +4149,11 @@ async function processOneFlag(
     let edits: FlagTargetEdits = NO_FLAG_EDITS;
     if (flagAlreadyExisted && recorded.recorded && prevFlagEntry) {
       if (!destinationFlag) {
-        console.log(Colors.red(
-          `\t✗ Could not read the destination copy; not written, since destination edits could not be checked`,
-        ));
-        flagsWithErrors.add(flag.key);
+        // Already reported as a failed read above; nothing is written, since destination edits
+        // could not be checked
         flagErrorDetails.set(
           flag.key,
-          "destination copy could not be read to check for destination edits",
+          `destination copy could not be read (${destReadFailure}) to check for destination edits; not written`,
         );
         return { incrementalSkipCountDelta, incrementalEnvSkipCountDelta };
       }
@@ -4191,7 +4226,7 @@ async function processOneFlag(
       flagsWithErrors.add(flag.key);
       flagErrorDetails.set(
         flag.key,
-        "created, but archived/deprecated state could not be applied (destination read failed)",
+        `created, but archived/deprecated state could not be applied and environments not migrated (destination read failed: ${destReadFailure})`,
       );
     }
     if (
@@ -4319,7 +4354,7 @@ async function processOneFlag(
       }
     }
 
-    for (const env of envkeys) {
+    for (const env of skipEnvPatches ? [] : envkeys) {
       if (!flag.environments || !flag.environments[env]) {
         continue;
       }
